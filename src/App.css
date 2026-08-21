@@ -1,0 +1,52 @@
+.site-header {
+  width: calc(100% - 48px);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 20px 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+}
+
+.site-logo {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-logo span {
+  color: var(--color-signal);
+  margin-right: 8px;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 24px;
+}
+
+.site-header nav a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.site-header nav a:hover {
+  color: var(--color-signal);
+}
+
+@media (max-width: 720px) {
+  .site-header {
+    width: calc(100% - 32px);
+  }
+
+  .site-header nav {
+    gap: 12px;
+  }
+
+  .site-header nav a:last-child {
+    display: none;
+  }
+}
