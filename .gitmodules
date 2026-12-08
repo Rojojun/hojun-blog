@@ -1,0 +1,6 @@
+[submodule "server"]
+	path = server
+	url = https://github.com/Rojojun/hojun-blog-server.git
+[submodule "web"]
+	path = web
+	url = https://github.com/Rojojun/hojun-blog-web.git
