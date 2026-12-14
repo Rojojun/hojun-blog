@@ -12,3 +12,5 @@ git clone --recurse-submodules https://github.com/Rojojun/hojun-blog.git
 ```
 
 이미 clone한 폴더에서는 `git submodule update --init --recursive`로 두 프로젝트를 내려받을 수 있습니다.
+
+운영 서버의 Docker 배포 절차는 [DEPLOY.md](DEPLOY.md)를 참고하세요.
