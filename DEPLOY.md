@@ -58,9 +58,15 @@ BLOG_CLAP_COOKIE_SECURE=true
 | 호스트 | 컨테이너 | 용도 |
 | --- | --- | --- |
 | `/home/rojojun/blog/static` | `/app/static` | 커버, 본문, 로고, 프로필 이미지 |
-| `/home/rojojun/blog/config` | `/app/config` | `profile.json` |
+| `/home/rojojun/blog/config` | `/app/config` | `profile.json`, `skills.json` |
 
 프로필은 설정을 처음 저장할 때 생성된다. 파일을 원자적으로 교체하므로 디렉터리 전체를 마운트한다. 이미지는 기존 `/api/v1/media/{key}` 경로로 제공한다. 기존 데이터를 옮길 때는 이미지 파일명과 JSON을 그대로 유지하고, DB와 두 디렉터리를 함께 백업한다.
+
+### 스킬 도감
+
+`/admin/skills`에서 항목을 편집하고 **전체 저장**을 누르면 `/app/config/skills.json`이 생성된다. 기존에 호스트의 `/home/rojojun/blog/secrets`를 `/app/config`에 연결했다면 그 디렉터리에 저장된다. 마운트를 변경할 필요는 없다. 컨테이너 밖에서 Spring Boot를 실행할 때는 기본값이 `./data/skills.json`이고, `BLOG_SKILLS_FILE`로 변경할 수 있다.
+
+파일이 없을 때만 서버에 포함된 초기 기술 15개가 표시된다. 빈 목록을 저장하면 공개 페이지에서 도감이 사라진다. 공개 조회는 `GET /api/v1/skills`, 인증이 필요한 전체 조회 및 교체는 `GET /api/v1/admin/skills`, `PUT /api/v1/admin/skills`를 사용한다. 관리자 화면은 저장할 때 목록 전체를 교체하므로 여러 탭에서 동시에 편집하지 않는다.
 
 ## 4. 실행
 
