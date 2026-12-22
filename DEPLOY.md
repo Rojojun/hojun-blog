@@ -1,6 +1,24 @@
 # Docker 배포
 
-두 이미지는 각각 서버와 웹 서브모듈에서 빌드한다. 웹의 Nginx가 정적 파일과 SPA 경로를 처리하고, 같은 출처의 `/api/` 요청을 Docker 네트워크의 `blog-server:8080`으로 전달한다. PostgreSQL은 서버에 이미 실행 중인 컨테이너를 사용한다.
+두 이미지는 각각 서버와 웹 서브모듈에서 빌드한다. 웹 컨테이너의 Nginx가 정적 파일을 제공하고 HTML 요청을 내부 Node 렌더러로 전달한다. 같은 출처의 `/api/` 요청을 Docker 네트워크의 `blog-server:8080`으로 전달한다. PostgreSQL은 서버에 이미 실행 중인 컨테이너를 사용한다.
+
+## P0 · 첫 공개 글 발행 전 검색 노출 점검
+
+- 서버와 웹을 함께 갱신한다. 서버가 상세 응답에 `indexable: true`를 내려준 공개 글만 색인을 허용한다. 이전 서버와 조합하면 모든 글이 검색에서 제외된다.
+- 웹의 `BLOG_SITE_URL`에는 경로 없이 실제 대표 HTTPS 주소를 지정한다. 기본값은 `https://blog.me-rojojun.dev`다. DNS와 인증서를 확인하고 다른 도메인은 대표 주소로 리다이렉트한다.
+- 관리자 설정에 사이트 이름, 작성자 이름, 홈 설명을 입력한다. 발행 시 공개 범위를 전체 공개로 선택한다. 부제는 검색 설명으로, 커버는 공유 이미지로 사용한다. 부제를 비우면 본문 앞부분을 사용한다.
+- 홈과 소개, 공개 글은 요청마다 서버에서 HTML을 만든다. 발행과 삭제는 다음 사이트맵 요청에 반영된다. 링크 전용 글은 주소로 열리지만 사이트맵에 포함되지 않으며 `X-Robots-Tag: noindex`를 반환한다. 관리자와 검색·필터 페이지도 색인에서 제외한다.
+- 배포 후 아래 명령의 주소와 글 경로를 실제 값으로 바꿔 확인한다. 공개 글에는 제목, 본문, canonical, og:image(커버 설정 시), BlogPosting이 있어야 하며 noindex가 없어야 한다. 상세 요청은 조회수에 포함된다.
+
+```sh
+curl -fsS https://blog.me-rojojun.dev/robots.txt
+curl -fsS https://blog.me-rojojun.dev/sitemap.xml
+curl -i https://blog.me-rojojun.dev/posts/small-blog
+```
+
+[Google Search Console](https://search.google.com/search-console/)과 [네이버 서치어드바이저](https://searchadvisor.naver.com/)에서 도메인 소유를 확인하고 `/sitemap.xml`을 제출한다. [Bing Webmaster Tools](https://www.bing.com/webmasters/)에도 같은 방식으로 등록한다. 네이버에는 `/rss.xml`도 제출한다. HTML 태그 방식의 소유확인 값은 웹 컨테이너의 `BLOG_GOOGLE_VERIFICATION`, `BLOG_NAVER_VERIFICATION`, `BLOG_BING_VERIFICATION`에 `content` 값만 넣는다. GA4는 `BLOG_GA_ID`에 측정 ID(`G-...`)를 넣으면 공개 페이지에만 적용된다. 첫 글 URL로 수집 및 색인 상태를 확인한다. 실제 검색 반영 시점은 검색엔진이 결정한다.
+
+로컬에서는 `cd web && npm run test:seo`로 빌드와 모의 API 기반 HTTP 검사를 실행한다. Vite 개발 서버와 정적 미리보기에는 배포용 서버 렌더링이 적용되지 않는다.
 
 ## 1. 이미지 준비
 
@@ -79,6 +97,7 @@ docker run -d --name blog-server --network blog-net --restart unless-stopped \
   hojun-blog-server:v1
 
 docker run -d --name blog-web --network blog-net --restart unless-stopped \
+  -e BLOG_SITE_URL=https://blog.me-rojojun.dev \
   -p 127.0.0.1:8088:80 hojun-blog-web:v1
 ```
 
